@@ -2,6 +2,9 @@ import AppKit
 import ServiceManagement
 import SwiftUI
 
+/// Navigation-path id of the Hang Watch page; real app ids are bundle paths or `proc:<name>`.
+private let hangWatchID = "memlens:hang-watch"
+
 /// Popover content shown from the menu bar item.
 struct ContentView: View {
     @Environment(MonitorStore.self) private var store
@@ -16,6 +19,11 @@ struct ContentView: View {
                 Section {
                     SummaryHeader()
                 }
+                Section {
+                    NavigationLink(value: hangWatchID) {
+                        Label("Hang Watch", systemImage: "waveform.path.ecg")
+                    }
+                }
                 Section("Apps") {
                     ForEach(store.groups) { group in
                         NavigationLink(value: group.id) {
@@ -25,7 +33,9 @@ struct ContentView: View {
                 }
             }
             .navigationDestination(for: AppGroup.ID.self) { id in
-                if let group = store.groups.first(where: { $0.id == id }) {
+                if id == hangWatchID {
+                    HangWatchView()
+                } else if let group = store.groups.first(where: { $0.id == id }) {
                     AppDetailView(group: group)
                 } else {
                     ContentUnavailableView("App Has Quit", systemImage: "xmark.app")
